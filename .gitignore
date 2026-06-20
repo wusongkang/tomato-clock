@@ -1,0 +1,13 @@
+# 敏感信息 — 包含密码凭据，切勿提交！
+git_rdme.md
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
