@@ -612,22 +612,22 @@
 // ═══════════════════════════════════════
 
 const MODES = {
-  focus:       { label: '专注',   seconds: 5,  color: '#e74c3c', cssClass: '' },
-  shortBreak:  { label: '短休息', seconds: 3,  color: '#2ecc71', cssClass: 'break-mode' },
-  longBreak:   { label: '长休息', seconds: 5,  color: '#3498db', cssClass: 'long-break-mode' },
+  focus:       { label: '专注',   minutes: 25, color: '#e74c3c', cssClass: '' },
+  shortBreak:  { label: '短休息', minutes: 5,  color: '#2ecc71', cssClass: 'break-mode' },
+  longBreak:   { label: '长休息', minutes: 15, color: '#3498db', cssClass: 'long-break-mode' },
 };
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 126; // ≈ 791.68
 
 // State
 let currentMode   = 'focus';
-let timeLeft      = MODES.focus.seconds;  // seconds
-let totalTime     = MODES.focus.seconds;
+let timeLeft      = MODES.focus.minutes * 60;  // seconds
+let totalTime     = MODES.focus.minutes * 60;
 let timerInterval = null;
 let isRunning     = false;
 let roundCount    = 0;   // completed focus sessions in current round (0–3, resets on long break)
 let todayCount    = 0;   // completed focus sessions today
-let todaySeconds  = 0;   // total focus minutes today
+let todayMinutes  = 0;   // total focus minutes today
 let notifyEnabled = true;
 let soundEnabled  = true;
 
@@ -676,7 +676,7 @@ function pauseTimer() {
 function resetTimer() {
   const wasRunning = isRunning;
   pauseTimer();
-  timeLeft  = MODES[currentMode].seconds;
+  timeLeft  = MODES[currentMode].minutes * 60;
   totalTime = timeLeft;
   updateDisplay();
   updateRing(0);
@@ -714,7 +714,7 @@ function handleSessionComplete() {
     // Completed a focus session
     roundCount++;
     todayCount++;
-    todaySeconds += MODES.focus.seconds;
+    todayMinutes += MODES.focus.minutes;
     saveToStorage();
 
     // Determine next break type
@@ -739,7 +739,7 @@ function handleSessionComplete() {
 
 function switchMode(mode) {
   currentMode = mode;
-  timeLeft    = MODES[mode].seconds;
+  timeLeft    = MODES[mode].minutes * 60;
   totalTime   = timeLeft;
   updateDisplay();
   updateRing(0);
@@ -782,7 +782,7 @@ function updateStartButton() {
 function updateStats() {
   $statToday.textContent     = todayCount;
   $statRound.textContent     = `${roundCount} / 4`;
-  $statFocusTime.textContent = `${todaySeconds} 秒`;
+  $statFocusTime.textContent = `${todayMinutes} 分钟`;
 }
 
 // ── Tomato dots ──
@@ -842,7 +842,7 @@ function showNotification() {
 
   const emoji = currentMode === 'focus' ? '🎉' : '⏰';
   new Notification(`${emoji} ${mode.label} 结束！`, {
-    body: `接下来：${nextMode.label}（${nextMode.seconds} 秒）`,
+    body: `接下来：${nextMode.label}（${nextMode.minutes} 分钟）`,
     icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🍅</text></svg>',
     silent: true,
   });
@@ -898,7 +898,7 @@ function escapeHtml(str) {
 function saveToStorage() {
   const data = {
     todayCount,
-    todaySeconds,
+    todayMinutes,
     roundCount,
     tasks,
     notifyEnabled,
@@ -916,7 +916,7 @@ function loadFromStorage() {
     // Reset daily stats if it's a new day
     if (data.date === new Date().toDateString()) {
       todayCount   = data.todayCount   ?? 0;
-      todaySeconds = data.todaySeconds ?? 0;
+      todayMinutes = data.todayMinutes ?? 0;
     }
     roundCount    = data.roundCount    ?? 0;
     tasks         = data.tasks         ?? [];
